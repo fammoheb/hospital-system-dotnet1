@@ -28,6 +28,8 @@ public class AuthController : ControllerBase
         if (!result.Success)
             return BadRequest(result);
 
+        SetTokenCookie(result.Token!);
+
         return Ok(result);
     }
 
@@ -44,6 +46,18 @@ public class AuthController : ControllerBase
         if (!result.Success)
             return Unauthorized(result);
 
+        SetTokenCookie(result.Token!);    
+
         return Ok(result);
+    }
+    private void SetTokenCookie(string token)
+    {
+        Response.Cookies.Append("jwt", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Expires = DateTimeOffset.UtcNow.AddHours(1)
+        });
     }
 }
