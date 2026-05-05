@@ -50,6 +50,17 @@ builder.Services.AddAuthentication(options =>
     
     options.Events = new JwtBearerEvents
     {
+        // Read JWT from the HttpOnly cookie when no Authorization header is present
+        OnMessageReceived = context =>
+        {
+            if (!context.Request.Headers.ContainsKey("Authorization"))
+            {
+                var token = context.Request.Cookies["jwt"];
+                if (!string.IsNullOrEmpty(token))
+                    context.Token = token;
+            }
+            return Task.CompletedTask;
+        },
         OnAuthenticationFailed = context =>
         {
             Console.WriteLine($"Token validation failed: {context.Exception.Message}");
@@ -91,7 +102,7 @@ builder.Services.AddSwaggerGen(options =>
         Type = SecuritySchemeType.ApiKey,
         Scheme = "Bearer",
         BearerFormat = "JWT",
-        Description = "Enter your JWT token"
+        Description = "Type: Bearer YOUR_TOKEN  (example: Bearer eyJhbGci...)"
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -115,9 +126,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002", "http://localhost:3003", "http://localhost:3004", "http://localhost:3005", "http://127.0.0.1:5173", "http://127.0.0.1:3000", "http://127.0.0.1:3001")
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
@@ -132,28 +144,34 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline
+
+// 1. CORS must be absolute first
+app.UseCors("AllowFrontend");
+
+// 2. Swagger
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Hospital Management System API");
 });
 
-// Only use HTTPS redirection in production
+// 3. Static files
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
-
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-// CORS must come before Authentication
-app.UseCors("AllowFrontend");
-
+// 4. Auth
 app.UseAuthentication();
 app.UseAuthorization();
 
+// 5. Controllers
 app.MapControllers();
+
+// Force port 5000
+app.Urls.Add("http://localhost:5000");
 
 app.Run();
 

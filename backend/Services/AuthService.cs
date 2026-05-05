@@ -13,6 +13,8 @@ public interface IAuthService
 {
     Task<AuthResponseDto> RegisterAsync(RegisterRequest request);
     Task<AuthResponseDto> LoginAsync(LoginRequest request);
+    Task<IEnumerable<UserResponseDto>> GetAllUsersAsync();
+    Task<(bool Success, string Message)> ChangePasswordAsync(int userId, ChangePasswordDto dto);
 }
 
 public class AuthService : IAuthService
@@ -157,6 +159,35 @@ public class AuthService : IAuthService
                 Role = user.Role
             }
         };
+    }
+
+    public async Task<(bool Success, string Message)> ChangePasswordAsync(int userId, ChangePasswordDto dto)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null)
+            return (false, "User not found");
+
+        if (!VerifyPassword(dto.CurrentPassword, user.PasswordHash))
+            return (false, "Current password is incorrect");
+
+        user.PasswordHash = HashPassword(dto.NewPassword);
+        await _context.SaveChangesAsync();
+        return (true, "Password changed successfully");
+    }
+
+    public async Task<IEnumerable<UserResponseDto>> GetAllUsersAsync()
+    {
+        return await _context.Users
+            .AsNoTracking()
+            .OrderBy(u => u.FullName)
+            .Select(u => new UserResponseDto
+            {
+                Id = u.Id,
+                FullName = u.FullName,
+                Email = u.Email,
+                Role = u.Role
+            })
+            .ToListAsync();
     }
 
     private string GenerateJwtToken(User user)

@@ -17,9 +17,6 @@ public class DoctorsController : ControllerBase
         _doctorService = doctorService;
     }
 
-    /// <summary>
-    /// Get all doctors (Admin, Patient, Doctor)
-    /// </summary>
     [HttpGet]
     [Authorize(Roles = "Admin,Patient,Doctor")]
     public async Task<IActionResult> GetAllDoctors()
@@ -28,11 +25,9 @@ public class DoctorsController : ControllerBase
         return Ok(doctors);
     }
 
-    /// <summary>
-    /// Get doctor by ID (Admin, Patient)
-    /// </summary>
+    // Added Doctor role — doctors need to view their own and others' profiles
     [HttpGet("{id}")]
-    [Authorize(Roles = "Admin,Patient")]
+    [Authorize(Roles = "Admin,Patient,Doctor")]
     public async Task<IActionResult> GetDoctorById(int id)
     {
         var doctor = await _doctorService.GetDoctorByIdAsync(id);
@@ -42,9 +37,6 @@ public class DoctorsController : ControllerBase
         return Ok(doctor);
     }
 
-    /// <summary>
-    /// Create a new doctor (Admin only)
-    /// </summary>
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateDoctor([FromBody] CreateDoctorDto dto)
@@ -56,15 +48,39 @@ public class DoctorsController : ControllerBase
         return CreatedAtAction(nameof(GetDoctorById), new { id = doctor.Id }, doctor);
     }
 
-    /// <summary>
-    /// Update doctor (Admin, Doctor)
-    /// </summary>
+    [HttpPost("full")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CreateFullDoctor([FromBody] CreateFullDoctorDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var (success, message, doctor) = await _doctorService.CreateFullDoctorAsync(dto);
+        if (!success)
+            return BadRequest(new { message });
+
+        return CreatedAtAction(nameof(GetDoctorById), new { id = doctor!.Id }, doctor);
+    }
+
+    // Doctors may only update their own record; admins can update any
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin,Doctor")]
     public async Task<IActionResult> UpdateDoctor(int id, [FromBody] UpdateDoctorDto dto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+
+        var userRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value
+                    ?? User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value;
+        if (userRole == "Doctor")
+        {
+            if (!int.TryParse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value, out int userId))
+                return Unauthorized();
+
+            var existing = await _doctorService.GetDoctorByIdAsync(id);
+            if (existing == null) return NotFound();
+            if (existing.UserId != userId) return Forbid();
+        }
 
         var doctor = await _doctorService.UpdateDoctorAsync(id, dto);
         if (doctor == null)
@@ -73,9 +89,6 @@ public class DoctorsController : ControllerBase
         return Ok(doctor);
     }
 
-    /// <summary>
-    /// Delete doctor (Admin only)
-    /// </summary>
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteDoctor(int id)

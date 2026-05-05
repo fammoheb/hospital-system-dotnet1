@@ -36,6 +36,17 @@ public class RegisterRequest
     public required string Role { get; set; }
 }
 
+public class ChangePasswordDto
+{
+    [Required(ErrorMessage = "Current password is required")]
+    public required string CurrentPassword { get; set; }
+
+    [Required(ErrorMessage = "New password is required")]
+    [MinLength(8, ErrorMessage = "New password must be at least 8 characters")]
+    [MaxLength(100)]
+    public required string NewPassword { get; set; }
+}
+
 public class AuthResponseDto
 {
     public bool Success { get; set; }

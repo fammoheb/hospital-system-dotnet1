@@ -146,7 +146,7 @@ public class AppointmentService : IAppointmentService
 
     public async Task<AppointmentResponseDto?> UpdateAppointmentAsync(int id, UpdateAppointmentDto dto)
     {
-        var appointment = _context.Appointments.FirstOrDefault(a => a.Id == id);
+        var appointment = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == id);
         if (appointment == null)
             return null;
 
@@ -154,7 +154,8 @@ public class AppointmentService : IAppointmentService
             appointment.AppointmentDate = dto.AppointmentDate.Value;
         if (!string.IsNullOrEmpty(dto.Status))
             appointment.Status = dto.Status;
-        if (!string.IsNullOrEmpty(dto.Notes))
+        // Allow explicitly setting notes to null/empty (dto.Notes == null means "don't change")
+        if (dto.Notes != null)
             appointment.Notes = dto.Notes;
 
         await _context.SaveChangesAsync();
@@ -164,7 +165,7 @@ public class AppointmentService : IAppointmentService
 
     public async Task<bool> DeleteAppointmentAsync(int id)
     {
-        var appointment = _context.Appointments.FirstOrDefault(a => a.Id == id);
+        var appointment = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == id);
         if (appointment == null)
             return false;
 

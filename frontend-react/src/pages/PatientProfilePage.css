@@ -1,0 +1,295 @@
+.patient-profile-page {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #f0f4f8 0%, #e8edf3 100%);
+  padding: 32px 20px 60px;
+}
+
+/* ── Loading & Error states ── */
+.pp-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 16px;
+  color: #6c757d;
+}
+
+.pp-error-card {
+  max-width: 480px;
+  margin: 80px auto;
+  background: white;
+  border-radius: 14px;
+  padding: 48px 40px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(44, 62, 80, 0.10);
+}
+
+.pp-error-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.pp-error-card h2 {
+  font-size: 22px;
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.pp-error-card p {
+  color: #6c757d;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* ── Hero card ── */
+.pp-hero {
+  max-width: 860px;
+  margin: 0 auto 28px;
+  background: linear-gradient(135deg, #1a3a2a 0%, #1e5631 60%, #27ae60 100%);
+  border-radius: 18px;
+  padding: 36px 40px;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  box-shadow: 0 10px 40px rgba(30, 86, 49, 0.28);
+  position: relative;
+  color: white;
+}
+
+.pp-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.pp-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-name {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 14px 0;
+  color: white;
+}
+
+.pp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.email-badge {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.blood-badge {
+  background: rgba(231, 76, 60, 0.25);
+  border: 1px solid rgba(231, 76, 60, 0.45);
+  color: #f1948a;
+}
+
+.dob-badge {
+  background: rgba(241, 196, 15, 0.2);
+  border: 1px solid rgba(241, 196, 15, 0.4);
+  color: #f9e79f;
+}
+
+.pp-address {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.pp-btn-edit {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.pp-btn-edit:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Alert strip ── */
+.pp-alert {
+  max-width: 860px;
+  margin: 0 auto 16px;
+}
+
+/* ── Detail cards grid (view mode) ── */
+.pp-details-grid {
+  max-width: 860px;
+  margin: 0 auto 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pp-detail-card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  box-shadow: 0 2px 12px rgba(44, 62, 80, 0.08);
+  border: 1px solid #e8edf3;
+}
+
+.pp-detail-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pp-detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #9aa3af;
+  margin: 0 0 4px;
+}
+
+.pp-detail-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.pp-address-value {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ── Section wrapper ── */
+.pp-section {
+  max-width: 860px;
+  margin: 0 auto 24px;
+  background: white;
+  border-radius: 14px;
+  padding: 28px 32px;
+  box-shadow: 0 4px 18px rgba(44, 62, 80, 0.08);
+  border: 1px solid #e8edf3;
+}
+
+.pp-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #27ae60;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8edf3;
+}
+
+/* ── Form ── */
+.pp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pp-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.pp-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ── Password toggle ── */
+.pp-pw-toggle-btn {
+  background: none;
+  border: 1.5px solid #27ae60;
+  color: #27ae60;
+  padding: 9px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.pp-pw-toggle-btn:hover {
+  background: #27ae60;
+  color: white;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .pp-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 20px 24px;
+  }
+
+  .pp-btn-edit {
+    position: static;
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  .pp-meta {
+    justify-content: center;
+  }
+
+  .pp-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-section {
+    padding: 20px 16px;
+  }
+}

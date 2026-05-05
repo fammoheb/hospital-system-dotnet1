@@ -21,6 +21,8 @@ public class UpdateAppointmentDto
 {
     public DateTime? AppointmentDate { get; set; }
 
+    [RegularExpression("^(Pending|Confirmed|Completed|Cancelled)$",
+        ErrorMessage = "Status must be Pending, Confirmed, Completed, or Cancelled")]
     [MaxLength(20)]
     public string? Status { get; set; }
 

@@ -2,6 +2,32 @@ using System.ComponentModel.DataAnnotations;
 
 namespace HospitalManagementSystem.DTOs;
 
+public class CreateFullPatientDto
+{
+    [Required(ErrorMessage = "Full name is required")]
+    [MaxLength(100)]
+    public required string FullName { get; set; }
+
+    [Required(ErrorMessage = "Email is required")]
+    [EmailAddress(ErrorMessage = "Invalid email format")]
+    public required string Email { get; set; }
+
+    [Required(ErrorMessage = "Password is required")]
+    [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
+    public required string Password { get; set; }
+
+    [Required(ErrorMessage = "Date of birth is required")]
+    public DateTime DateOfBirth { get; set; }
+
+    [Required(ErrorMessage = "Blood type is required")]
+    [MaxLength(5)]
+    public required string BloodType { get; set; }
+
+    [Required(ErrorMessage = "Address is required")]
+    [MaxLength(200)]
+    public required string Address { get; set; }
+}
+
 public class CreatePatientDto
 {
     [Required(ErrorMessage = "User ID is required")]

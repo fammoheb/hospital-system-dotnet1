@@ -79,14 +79,35 @@ public class AppointmentsController : ControllerBase
     }
 
     /// <summary>
-    /// Update appointment (Admin, Doctor)
+    /// Update appointment (Admin, Doctor, Patient).
+    /// When a Patient updates, status is controlled server-side:
+    /// if the appointment was Confirmed it resets to Pending, otherwise it stays unchanged.
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Doctor")]
+    [Authorize(Roles = "Admin,Doctor,Patient")]
     public async Task<IActionResult> UpdateAppointment(int id, [FromBody] UpdateAppointmentDto dto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+
+        // Debug: print all claims to console so we can see exact claim types
+        Console.WriteLine("=== UPDATE APPOINTMENT CLAIMS ===");
+        foreach (var claim in User.Claims)
+            Console.WriteLine($"  Type={claim.Type} Value={claim.Value}");
+
+        var callerRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value
+                      ?? User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value;
+        Console.WriteLine($"  callerRole resolved to: {callerRole}");
+
+        if (callerRole == "Patient")
+        {
+            // Patients cannot choose the status themselves.
+            // If the appointment was Confirmed, rescheduling it resets to Pending.
+            var current = await _appointmentService.GetAppointmentByIdAsync(id);
+            if (current == null)
+                return NotFound();
+            dto.Status = current.Status == "Confirmed" ? "Pending" : current.Status;
+        }
 
         var appointment = await _appointmentService.UpdateAppointmentAsync(id, dto);
         if (appointment == null)

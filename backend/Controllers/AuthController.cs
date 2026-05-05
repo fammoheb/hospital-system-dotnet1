@@ -1,5 +1,6 @@
 using HospitalManagementSystem.DTOs;
 using HospitalManagementSystem.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HospitalManagementSystem.Controllers;
@@ -15,9 +16,6 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
 
-    /// <summary>
-    /// Registers a new user and returns a JWT token
-    /// </summary>
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
@@ -29,13 +27,21 @@ public class AuthController : ControllerBase
             return BadRequest(result);
 
         SetTokenCookie(result.Token!);
-
-        return Ok(result);
+        return Ok(new
+        {
+            success = result.Success,
+            token = result.Token,
+            message = result.Message,
+            user = new
+            {
+                id = result.User?.Id,
+                fullName = result.User?.FullName,
+                email = result.User?.Email,
+                role = result.User?.Role
+            }
+        });
     }
 
-    /// <summary>
-    /// Logs in a user and returns a JWT token
-    /// </summary>
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
@@ -46,18 +52,64 @@ public class AuthController : ControllerBase
         if (!result.Success)
             return Unauthorized(result);
 
-        SetTokenCookie(result.Token!);    
+        SetTokenCookie(result.Token!);
 
-        return Ok(result);
+        return Ok(new
+        {
+            success = result.Success,
+            token = result.Token,
+            message = result.Message,
+            user = new
+            {
+                id = result.User?.Id,
+                fullName = result.User?.FullName,
+                email = result.User?.Email,
+                role = result.User?.Role
+            }
+        });
     }
+
+    [HttpPut("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!int.TryParse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value, out int userId))
+            return Unauthorized();
+
+        var (success, message) = await _authService.ChangePasswordAsync(userId, dto);
+        if (!success)
+            return BadRequest(new { message });
+
+        return Ok(new { message });
+    }
+
+    [HttpGet("users")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+        var users = await _authService.GetAllUsersAsync();
+        return Ok(users);
+    }
+
+    [HttpPost("logout")]
+    [Authorize]
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("jwt");
+        return Ok(new { message = "Logged out successfully" });
+    }
+
     private void SetTokenCookie(string token)
     {
         Response.Cookies.Append("jwt", token, new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict,
-            Expires = DateTimeOffset.UtcNow.AddHours(1)
+            Secure = false,         // false so the cookie works over HTTP on localhost
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddHours(24)
         });
     }
 }

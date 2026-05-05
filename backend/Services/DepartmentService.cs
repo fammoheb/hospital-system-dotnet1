@@ -71,7 +71,7 @@ public class DepartmentService : IDepartmentService
 
     public async Task<DepartmentResponseDto?> UpdateDepartmentAsync(int id, UpdateDepartmentDto dto)
     {
-        var department = _context.Departments.FirstOrDefault(d => d.Id == id);
+        var department = await _context.Departments.FirstOrDefaultAsync(d => d.Id == id);
         if (department == null)
             return null;
 
@@ -87,7 +87,7 @@ public class DepartmentService : IDepartmentService
 
     public async Task<bool> DeleteDepartmentAsync(int id)
     {
-        var department = _context.Departments.FirstOrDefault(d => d.Id == id);
+        var department = await _context.Departments.FirstOrDefaultAsync(d => d.Id == id);
         if (department == null)
             return false;
 

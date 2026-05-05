@@ -355,6 +355,246 @@ This project no longer ships with preset user credentials.
 - If port 5000 is already in use, you can change it in the project settings
 - Update the frontend `API_BASE_URL` to match your new port
 
+## React Frontend
+
+A modern, production-ready React frontend built with Vite that replaces the vanilla HTML/CSS/JavaScript frontend. This frontend provides the same functionality with a more robust, maintainable codebase.
+
+### React Frontend Setup
+
+1. **Navigate to the frontend-react directory**:
+
+   ```bash
+   cd frontend-react
+   ```
+
+2. **Install dependencies**:
+
+   ```bash
+   npm install
+   ```
+
+3. **Run the development server**:
+
+   ```bash
+   npm run dev
+   ```
+
+   The development server will typically start on `http://localhost:3000` and open automatically in your browser.
+
+4. **Build for production**:
+
+   ```bash
+   npm run build
+   ```
+
+   This creates an optimized production build in the `dist/` directory.
+
+### React Frontend Technologies
+
+| Technology            | Description                                                                  |
+| --------------------- | ---------------------------------------------------------------------------- |
+| **React 18**          | Modern UI library for building interactive user interfaces                  |
+| **Vite**              | Lightning-fast frontend build tool and dev server                           |
+| **React Router v6**   | Client-side routing for navigation between pages                            |
+| **Axios**             | Promise-based HTTP client for API communication                             |
+| **JavaScript ES6+**   | Modern JavaScript with async/await and destructuring                       |
+
+### React Frontend Routes
+
+| Path                  | Component              | Description                                     |
+| --------------------- | ---------------------- | ----------------------------------------------- |
+| `/`                   | HomePage               | Welcome page with feature overview              |
+| `/login`              | LoginPage              | User authentication login form                  |
+| `/register`           | RegisterPage           | New user registration form (Doctor/Patient)     |
+| `/dashboard`          | DashboardPage          | User dashboard with profile information         |
+| `/doctors`            | DoctorsPage            | List all doctors with view/delete options       |
+| `/doctors/new`        | CreateDoctorPage       | Form to create a new doctor                     |
+| `/doctors/:id`        | DoctorDetailPage       | View and edit doctor details                    |
+| `/patients`           | PatientsPage           | List all patients with view/delete options      |
+| `/patients/new`       | CreatePatientPage      | Form to create a new patient                    |
+| `/patients/:id`       | PatientDetailPage      | View and edit patient details                   |
+| `/appointments`       | AppointmentsPage       | List all appointments with view/delete options  |
+| `/appointments/new`   | CreateAppointmentPage  | Form to schedule a new appointment              |
+| `/appointments/:id`   | AppointmentDetailPage  | View and edit appointment details               |
+| `/departments`        | DepartmentsPage        | List all departments with view/delete options   |
+| `/departments/new`    | CreateDepartmentPage   | Form to create a new department                 |
+| `/departments/:id`    | DepartmentDetailPage   | View and edit department details                |
+
+### React Frontend Components
+
+- **Navbar.jsx** - Navigation bar with active link indicators and logout functionality
+  - Responsive design
+  - Shows/hides navigation based on login status
+  - Logout clears auth tokens and redirects to login
+
+### React Frontend Pages
+
+#### Authentication Pages
+- **LoginPage.jsx** - Login form with email/password fields
+- **RegisterPage.jsx** - Registration form with role selection (Doctor/Patient)
+
+#### Dashboard
+- **HomePage.jsx** - Landing page with feature cards and quick links
+- **DashboardPage.jsx** - User dashboard showing profile information
+
+#### Resource Pages (Doctors, Patients, Appointments, Departments)
+Each resource has three pages:
+
+1. **ListPage** - Displays table of all resources
+   - Fetch data on component mount
+   - Loading state with spinner
+   - Error handling with error messages
+   - Delete functionality with confirmation
+   - Link to create new resource
+   - Link to view/edit resource details
+
+2. **CreatePage** - Controlled form for creating new resources
+   - All form inputs with onChange handlers
+   - Loading state while submitting
+   - Success/error feedback messages
+   - Redirect to list page on success
+   - Dropdown selects for related entities (departments, doctors, patients)
+
+3. **DetailPage** - View and edit existing resources
+   - Fetch resource by ID on mount
+   - Pre-fill form with existing data
+   - Update functionality
+   - Delete functionality with confirmation
+   - Redirect to list page after success/delete
+
+### React Frontend State Management
+
+Each page that handles data uses the following state hooks:
+
+```javascript
+const [data, setData] = useState([]); // or useState(null) for single resources
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState(null);
+const [success, setSuccess] = useState(null); // for form pages
+```
+
+### React Frontend API Service
+
+**File**: `src/services/api.js`
+
+Organized API functions by resource:
+
+```javascript
+// Auth
+authAPI.login(email, password)
+authAPI.register(fullName, email, password, role)
+
+// Doctors
+doctorsAPI.getAll()
+doctorsAPI.getById(id)
+doctorsAPI.create(doctorData)
+doctorsAPI.update(id, doctorData)
+doctorsAPI.delete(id)
+
+// Patients
+patientsAPI.getAll()
+patientsAPI.getById(id)
+patientsAPI.create(patientData)
+patientsAPI.update(id, patientData)
+patientsAPI.delete(id)
+
+// Appointments
+appointmentsAPI.getAll()
+appointmentsAPI.getById(id)
+appointmentsAPI.getByDoctor(doctorId)
+appointmentsAPI.getByPatient(patientId)
+appointmentsAPI.create(appointmentData)
+appointmentsAPI.update(id, appointmentData)
+appointmentsAPI.delete(id)
+
+// Departments
+departmentsAPI.getAll()
+departmentsAPI.getById(id)
+departmentsAPI.create(departmentData)
+departmentsAPI.update(id, departmentData)
+departmentsAPI.delete(id)
+
+// Utilities
+setToken(token) - Store JWT token in localStorage
+getToken() - Retrieve JWT token from localStorage
+clearAuth() - Clear token and user from localStorage
+```
+
+### Backend API Endpoints Used
+
+| Method | Endpoint                                | Purpose                        |
+| ------ | --------------------------------------- | ------------------------------ |
+| POST   | `/api/auth/login`                       | User login                     |
+| POST   | `/api/auth/register`                    | User registration              |
+| GET    | `/api/doctors`                          | Get all doctors                |
+| GET    | `/api/doctors/{id}`                     | Get doctor by ID               |
+| POST   | `/api/doctors`                          | Create new doctor              |
+| PUT    | `/api/doctors/{id}`                     | Update doctor                  |
+| DELETE | `/api/doctors/{id}`                     | Delete doctor                  |
+| GET    | `/api/patients`                         | Get all patients               |
+| GET    | `/api/patients/{id}`                    | Get patient by ID              |
+| POST   | `/api/patients`                         | Create new patient             |
+| PUT    | `/api/patients/{id}`                    | Update patient                 |
+| DELETE | `/api/patients/{id}`                    | Delete patient                 |
+| GET    | `/api/appointments`                     | Get all appointments           |
+| GET    | `/api/appointments/{id}`                | Get appointment by ID          |
+| GET    | `/api/appointments/doctor/{doctorId}`   | Get appointments by doctor     |
+| GET    | `/api/appointments/patient/{patientId}` | Get appointments by patient    |
+| POST   | `/api/appointments`                     | Create new appointment         |
+| PUT    | `/api/appointments/{id}`                | Update appointment             |
+| DELETE | `/api/appointments/{id}`                | Delete appointment             |
+| GET    | `/api/departments`                      | Get all departments            |
+| GET    | `/api/departments/{id}`                 | Get department by ID           |
+| POST   | `/api/departments`                      | Create new department          |
+| PUT    | `/api/departments/{id}`                 | Update department              |
+| DELETE | `/api/departments/{id}`                 | Delete department              |
+
+### React Frontend Features
+
+✅ Full CRUD operations for all resources  
+✅ Role-based authentication with JWT tokens  
+✅ Responsive navigation bar with active link indicators  
+✅ Loading spinners for async operations  
+✅ Error handling with user-friendly error messages  
+✅ Success notifications for create/update/delete operations  
+✅ Form validation and controlled components  
+✅ Dynamic dropdown selects for related entities  
+✅ Delete confirmation dialogs  
+✅ Automatic redirect after successful operations  
+✅ LocalStorage for token persistence  
+✅ Axios interceptors for automatic token injection  
+✅ Clean component structure with separation of concerns  
+✅ CSS modules and global styles for consistent design  
+✅ Mobile-responsive design  
+
+### Running Both Frontends
+
+You can run both the vanilla HTML frontend and the React frontend simultaneously:
+
+**Terminal 1 - Backend**:
+```bash
+cd backend
+dotnet run
+```
+
+**Terminal 2 - Vanilla HTML Frontend** (Optional):
+```bash
+cd frontend
+python -m http.server 8000  # or use Live Server
+```
+
+**Terminal 3 - React Frontend**:
+```bash
+cd frontend-react
+npm install
+npm run dev
+```
+
+Then access:
+- React Frontend: `http://localhost:3000`
+- Vanilla Frontend: `http://localhost:8000` (if running)
+- API: `http://localhost:5000`
+
 ## Testing Recommendations
 
 1. Test all CRUD operations for each entity

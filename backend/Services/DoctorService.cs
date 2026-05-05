@@ -2,6 +2,8 @@ using HospitalManagementSystem.Data;
 using HospitalManagementSystem.DTOs;
 using HospitalManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace HospitalManagementSystem.Services;
 
@@ -10,6 +12,7 @@ public interface IDoctorService
     Task<List<DoctorResponseDto>> GetAllDoctorsAsync();
     Task<DoctorResponseDto?> GetDoctorByIdAsync(int id);
     Task<DoctorResponseDto> CreateDoctorAsync(CreateDoctorDto dto);
+    Task<(bool Success, string Message, DoctorResponseDto? Doctor)> CreateFullDoctorAsync(CreateFullDoctorDto dto);
     Task<DoctorResponseDto?> UpdateDoctorAsync(int id, UpdateDoctorDto dto);
     Task<bool> DeleteDoctorAsync(int id);
 }
@@ -67,6 +70,58 @@ public class DoctorService : IDoctorService
             .FirstOrDefaultAsync();
     }
 
+    public async Task<(bool Success, string Message, DoctorResponseDto? Doctor)> CreateFullDoctorAsync(CreateFullDoctorDto dto)
+    {
+        if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
+            return (false, "Email is already registered", null);
+
+        var user = new User
+        {
+            FullName = dto.FullName,
+            Email = dto.Email,
+            PasswordHash = HashPassword(dto.Password),
+            Role = "Doctor"
+        };
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+
+        _context.DoctorProfiles.Add(new DoctorProfile
+        {
+            UserId = user.Id,
+            Specialization = dto.Specialization,
+            Bio = dto.Bio,
+            YearsOfExperience = dto.YearsOfExperience
+        });
+
+        _context.Doctors.Add(new Doctor
+        {
+            UserId = user.Id,
+            DepartmentId = dto.DepartmentId,
+            LicenseNumber = dto.LicenseNumber
+        });
+
+        await _context.SaveChangesAsync();
+
+        // Reload to get navigation props
+        var doctor = await _context.Doctors
+            .Include(d => d.User).ThenInclude(u => u!.DoctorProfile)
+            .Include(d => d.Department)
+            .FirstOrDefaultAsync(d => d.UserId == user.Id);
+
+        return (true, "Doctor created successfully", new DoctorResponseDto
+        {
+            Id = doctor!.Id,
+            UserId = doctor.UserId,
+            DepartmentId = doctor.DepartmentId,
+            LicenseNumber = doctor.LicenseNumber,
+            DoctorName = user.FullName,
+            Specialization = dto.Specialization,
+            Bio = dto.Bio,
+            YearsOfExperience = dto.YearsOfExperience,
+            DepartmentName = doctor.Department?.Name ?? ""
+        });
+    }
+
     public async Task<DoctorResponseDto> CreateDoctorAsync(CreateDoctorDto dto)
     {
         var doctor = new Doctor
@@ -106,7 +161,7 @@ public class DoctorService : IDoctorService
 
     public async Task<DoctorResponseDto?> UpdateDoctorAsync(int id, UpdateDoctorDto dto)
     {
-        var doctor = _context.Doctors.Include(d => d.User).FirstOrDefault(d => d.Id == id);
+        var doctor = await _context.Doctors.Include(d => d.User).FirstOrDefaultAsync(d => d.Id == id);
         if (doctor == null)
             return null;
 
@@ -116,7 +171,7 @@ public class DoctorService : IDoctorService
             doctor.LicenseNumber = dto.LicenseNumber;
 
         // Update DoctorProfile if needed
-        var doctorProfile = _context.DoctorProfiles.FirstOrDefault(dp => dp.UserId == doctor.UserId);
+        var doctorProfile = await _context.DoctorProfiles.FirstOrDefaultAsync(dp => dp.UserId == doctor.UserId);
         if (doctorProfile != null)
         {
             if (!string.IsNullOrEmpty(dto.Specialization))
@@ -134,12 +189,11 @@ public class DoctorService : IDoctorService
 
     public async Task<bool> DeleteDoctorAsync(int id)
     {
-        var doctor = _context.Doctors.FirstOrDefault(d => d.Id == id);
+        var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == id);
         if (doctor == null)
             return false;
 
-        // Also delete associated DoctorProfile
-        var doctorProfile = _context.DoctorProfiles.FirstOrDefault(dp => dp.UserId == doctor.UserId);
+        var doctorProfile = await _context.DoctorProfiles.FirstOrDefaultAsync(dp => dp.UserId == doctor.UserId);
         if (doctorProfile != null)
             _context.DoctorProfiles.Remove(doctorProfile);
 
@@ -147,5 +201,12 @@ public class DoctorService : IDoctorService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    private static string HashPassword(string password)
+    {
+        using var sha256 = SHA256.Create();
+        var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+        return Convert.ToBase64String(hashedBytes);
     }
 }
